@@ -1,0 +1,105 @@
+# Wildfire Risk Prediction Configuration
+
+# Data Sources
+data_sources:
+  nasa_firms:
+    url: "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+    map_key: "YOUR_NASA_FIRMS_MAP_KEY"  # Get from https://firms.modaps.eosdis.nasa.gov/api/
+    source: "VIIRS_SNPP_NRT"  # Options: VIIRS_SNPP_NRT, MODIS_NRT, VIIRS_NOAA20_NRT
+
+  usfs_wildfire_risk:
+    base_url: "https://wildfirerisk.org/download/"
+
+# Study Area (Example: California)
+study_area:
+  name: "California"
+  bbox:
+    min_lon: -124.5
+    max_lon: -114.0
+    min_lat: 32.5
+    max_lat: 42.0
+  crs: "EPSG:4326"
+
+# Date Range
+date_range:
+  start_date: "2020-01-01"
+  end_date: "2024-12-31"
+  prediction_window_days: 7  # Predict fire risk for next N days
+
+# Feature Engineering
+features:
+  vegetation:
+    - "NDVI"  # Normalized Difference Vegetation Index
+    - "EVI"   # Enhanced Vegetation Index
+    - "NBR"   # Normalized Burn Ratio
+
+  topography:
+    - "elevation"
+    - "slope"
+    - "aspect"
+    - "TPI"  # Topographic Position Index
+
+  weather:
+    - "temperature"
+    - "precipitation"
+    - "humidity"
+    - "wind_speed"
+    - "drought_index"
+    - "vapor_pressure_deficit"
+
+  temporal:
+    - "day_of_year"
+    - "month"
+    - "season"
+    - "days_since_last_rain"
+
+# Model Configuration
+models:
+  classification:
+    target_classes:
+      - "no_fire"
+      - "low_risk"
+      - "medium_risk"
+      - "high_risk"
+
+    random_forest:
+      n_estimators: 200
+      max_depth: 20
+      min_samples_split: 10
+      class_weight: "balanced"
+
+    xgboost:
+      n_estimators: 200
+      max_depth: 10
+      learning_rate: 0.1
+      subsample: 0.8
+
+  deep_learning:
+    cnn:
+      input_size: [256, 256]
+      batch_size: 32
+      epochs: 50
+      learning_rate: 0.001
+      architecture: "resnet50"  # Options: resnet50, efficientnet, custom
+
+    lstm:
+      sequence_length: 30
+      hidden_size: 128
+      num_layers: 2
+      dropout: 0.3
+
+# Training Configuration
+training:
+  test_size: 0.2
+  validation_size: 0.1
+  random_state: 42
+  cross_validation_folds: 5
+
+# Output Paths
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  external_data: "data/external"
+  models: "models"
+  results: "results"
+  figures: "results/figures"
